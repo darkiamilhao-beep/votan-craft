@@ -233,14 +233,14 @@ footer a{color:#fff;display:inline-block;padding:6px 0}footer div{display:flex;g
   const num = n => n == null ? '–' : n.toLocaleString('pt-BR');
   const gh = location.hostname.match(/^([a-z0-9-]+)\.github\.io$/i), pasta = location.pathname.split('/')[1];
   let repo = B.repo || (gh ? gh[1] + '/' + (pasta && !/\./.test(pasta) ? pasta : gh[0]) : ''); if (!/^[\w.-]+\/[\w.-]+$/.test(repo)) repo = '';
-  // no GitHub o botão baixa o arquivo direto da última versão
-  if (repo) for (const p of plats) B[p.k] = { ...B[p.k], link: `https://github.com/${repo}/releases/latest/download/${p.arq}` };
   const tem = k => https(B[k]?.link);
+  // no GitHub o botão baixa o arquivo direto da última versão
+  if (repo) for (const p of plats) if (!tem(p.k)) B[p.k] = { ...B[p.k], link: `https://github.com/${repo}/releases/latest/download/${p.arq}` };
   const bot = (p, txt, c) => tem(p.k) ? `<a class="bt ${c}" data-k="${p.k}" href="${encodeURI(B[p.k].link)}">${p.i}${txt}</a>` : `<a class="bt" role="link" aria-disabled="true">${p.i}Em breve</a>`;
   $('acoes').innerHTML = plats.map((p, i) => bot(p, `<span><small>Baixar para</small>${p.n}</span>`, i ? '' : 'v')).join('');
   $('acoes').querySelectorAll('[aria-disabled]').forEach(a => a.insertAdjacentHTML('beforeend', '<span></span>') || (a.childNodes[1].remove(), a.lastChild.innerHTML = '<small>Em breve</small>' + (tem('pc') ? 'Android' : 'PC')));
   $('plats').innerHTML = plats.map(p => `<article class="plat"><div class="conta" data-c="${p.k}"><b>–</b><span>downloads</span></div><img style="object-position:${p.k === 'pc' ? '50% 60%' : '9% 50%'}" src="mobs/${p.img}.jpg" width="1120" height="630" alt="${p.a}"><div class="tx"><h3>${p.n}</h3><p>${p.q}<br><span data-t="${p.k}">${[B.versao && 'Versão ' + B.versao, B[p.k]?.tamanho].filter(Boolean).join(' · ')}</span></p></div>${bot(p, 'Baixar', 'v')}</article>`).join('');
-  $('como').innerHTML = plats.filter(p => tem(p.k)).map(p => `<details><summary>Como instalar no ${p.k === 'pc' ? 'PC' : 'celular'}</summary><ol>${(/drive\.google/.test(B[p.k].link) ? ['Na página do Google Drive, aperte Fazer o download. Ele avisa que o arquivo é grande demais para o antivírus dele: aperte Fazer o download mesmo assim.', ...p.s.slice(1)] : p.s).map(x => `<li>${x}</li>`).join('')}</ol></details>`).join('');
+  $('como').innerHTML = plats.filter(p => tem(p.k)).map(p => `<details><summary>Como instalar no ${p.k === 'pc' ? 'PC' : 'celular'}</summary><ol>${(/drive\.google/.test(B[p.k].link) ? ['Na página do Google Drive, aperte Fazer o download. Ele avisa que o arquivo é grande demais para o antivírus dele: aperte Fazer o download mesmo assim.', ...p.s.slice(1)] : p.s).map((x, i) => `<li${i ? '' : ` data-s="${p.k}"`}>${x}</li>`).join('')}</ol></details>`).join('');
 
   // Contador de verdade: quem conta é o GitHub, cada vez que o arquivo é baixado. O site só mostra o número.
   const poeConta = c => { for (const p of plats) { const el = document.querySelector(`[data-c=${p.k}]`); el.firstChild.textContent = num(c[p.k]); el.lastChild.textContent = c[p.k] === 1 ? 'download' : 'downloads'; }
@@ -255,6 +255,7 @@ footer a{color:#fff;display:inline-block;padding:6px 0}footer div{display:flex;g
         // aponta o botão para o arquivo mais novo, com qualquer nome, e mostra o tamanho certo
         for (const p of plats) { const a = novo[p.k]; if (!a || !https(a.browser_download_url)) continue;
           document.querySelectorAll(`[data-k=${p.k}]`).forEach(el => { el.href = a.browser_download_url; });
+          const s = document.querySelector(`[data-s=${p.k}]`); if (s) s.textContent = p.s[0];
           document.querySelector(`[data-t=${p.k}]`).textContent = [B.versao && 'Versão ' + B.versao, (a.size / 1e6).toLocaleString('pt-BR', { maximumFractionDigits: a.size < 2e7 ? 1 : 0 }) + ' MB'].filter(Boolean).join(' · '); } }
     } catch {}
     if (!certo(c)) try { const x = await fetch(`https://raw.githubusercontent.com/${repo}/contagem/contagem.json`); if (x.ok) c = await x.json(); } catch {}

@@ -13,6 +13,6 @@ window.BAIXAR = {
   repo: 'darkiamilhao-beep/votan-craft',
   versao: '1.0',
   android: { link: '', tamanho: '8,8 MB' },
-  pc:      { link: '', tamanho: '113 MB' },
+  pc:      { link: 'https://drive.google.com/file/d/1eH0dg2Ty-4IMFVAZDai1HySEJH9_g1lB/view', tamanho: '113 MB' },
   grupo: ''
 };
