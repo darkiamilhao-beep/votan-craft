@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Votan Craft: jogo de blocos para Android e PC</title>
+<link rel="icon" href="icone.png"><link rel="apple-touch-icon" href="icone.png"><link rel="canonical" href="https://darkiamilhao-beep.github.io/votan-craft/"><meta name="theme-color" content="#6fb1e0">
+<meta property="og:type" content="website"><meta property="og:locale" content="pt_BR"><meta property="og:site_name" content="Votan Craft"><meta property="og:title" content="Baixe o Votan Craft"><meta property="og:description" content="Votan Craft: um jogo de blocos onde você vira formiga, explora vilas, planta e joga com os amigos."><meta property="og:url" content="https://darkiamilhao-beep.github.io/votan-craft/"><meta property="og:image" content="https://darkiamilhao-beep.github.io/votan-craft/capa.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Votan Craft: um jogo de blocos onde você vira formiga, explora vilas, planta e joga com os amigos.">
+<link rel="stylesheet" href="fontes.css">
+<style>
+:root{color-scheme:light;--ceu1:#6fb1e0;--ceu2:#cfe6f2;--tinta:#1c1a14;--creme:#fbf3dc;--areia:#e6bf5c;--grama:#6fb02f;--telha:#c33a28;
+  --lado:max(5vw,18px)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:#1f2022;color:var(--creme);font:400 17px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip}
+h2{font:400 clamp(30px,5.2vw,50px)/1.06 Bowlby,Rubik,sans-serif;margin:0;text-wrap:balance}
+h3{font:400 21px/1.15 Bowlby,Rubik,sans-serif;margin:0}
+p{margin:0;max-width:60ch}a{color:inherit}img,video{max-width:100%;display:block}
+.faixa{padding:clamp(56px,8vw,104px) var(--lado);position:relative}
+.faixa>*{max-width:1180px;margin-inline:auto}
+:focus-visible{outline:3px solid #ffd84a;outline-offset:3px}
+
+/* botões iguais às placas do menu do jogo */
+.bt{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:56px;padding:12px 30px;border:solid #161009;border-width:3px;border-radius:3px;
+  font:700 18px/1.15 Rubik,sans-serif;color:#fff;text-decoration:none;text-shadow:0 2px 0 #0009,0 0 5px #0006;cursor:pointer;text-align:center;
+  background:url(tex/madeira.png) 0 0/160px 100%;image-rendering:pixelated;box-shadow:inset 7px 0 #7f858b,inset 9px 0 #2a2d30,inset -7px 0 #7f858b,inset -9px 0 #2a2d30,0 4px 0 #0005}
+.bt.v{background-image:url(tex/verde.png)}
+.bt::before{content:"";position:absolute;inset:-11px -7px auto;height:24px;background:url(tex/folha-e.png) 0 0/92px 24px no-repeat,url(tex/folha-d.png) 100% 0/92px 24px no-repeat;image-rendering:pixelated;pointer-events:none}
+.bt:hover{filter:brightness(1.12)}.bt:active{transform:translateY(2px)}
+.bt[aria-disabled]{cursor:default;color:#f0e6cf;filter:saturate(.45) brightness(.82);transform:none}.bt[aria-disabled]::before{display:none}
+.bt svg{width:22px;height:22px;flex:none;filter:drop-shadow(0 2px 0 #0006)}
+
+/* topo */
+#topo{position:relative;color:var(--tinta);background:linear-gradient(var(--ceu1),var(--ceu2) 78%);transition:--ceu1 .8s,--ceu2 .8s;overflow:clip;isolation:isolate;
+  display:grid;grid-template-columns:minmax(0,1fr);padding-bottom:76px}
+@property --ceu1{syntax:'<color>';inherits:true;initial-value:#6fb1e0}
+@property --ceu2{syntax:'<color>';inherits:true;initial-value:#cfe6f2}
+#topo[data-e=primavera]{--ceu1:#8fb7cf;--ceu2:#dbe9ea}#topo[data-e=outono]{--ceu1:#8db4cf;--ceu2:#f6dfb4}#topo[data-e=inverno]{--ceu1:#a9bccb;--ceu2:#eef2f4}
+nav{display:flex;align-items:center;gap:6px 26px;padding:14px var(--lado);font-weight:600;font-size:16px;z-index:3;justify-content:flex-end}
+nav a{text-decoration:none;padding:10px 0;border-bottom:3px solid transparent}nav a:hover{border-color:var(--tinta)}
+.abre{padding:4px 12px 0;z-index:1;display:grid;justify-items:center;pointer-events:none}
+h1{margin:0;width:min(560px,100%)}
+.diz{z-index:3;padding:14px var(--lado) 0;display:grid;justify-items:center;text-align:center;gap:16px}h1 img{width:100%;height:auto;filter:drop-shadow(0 10px 0 #0b1a2433)}
+.diz p{font-size:18px;line-height:1.45;max-width:36ch;font-weight:500;text-wrap:balance}
+.acoes small{display:block;font-size:13px;font-weight:600;line-height:1.1}.acoes span{text-align:left;font-size:20px;line-height:1.1}.acoes .bt svg{width:28px;height:28px}
+.acoes{display:flex;flex-wrap:wrap;gap:20px 18px;margin-top:8px;justify-content:center}
+.palco{position:relative;z-index:2;height:clamp(350px,96vw,560px);margin-top:clamp(-40px,-5vw,-18px)}
+#ilha,.reserva{position:absolute;inset:0;width:100%;height:100%}
+#ilha{cursor:grab;touch-action:pan-y;opacity:0;-webkit-tap-highlight-color:transparent}#ilha:active{cursor:grabbing}#ilha.viva{opacity:1}#ilha.viva+.reserva{display:none}
+.reserva{object-fit:contain;pointer-events:none}
+.comando{z-index:3;position:absolute;inset:auto 0 0;display:grid;justify-items:center;gap:9px;padding:0 12px;pointer-events:none}
+.comando>*{pointer-events:auto}
+.tempo{display:flex;padding:5px;gap:4px;background:#2b2115;border:3px solid #16100a;border-radius:6px}
+.tempo button{min-height:44px;padding:4px clamp(9px,2.7vw,16px);border:2px solid #4c3b25;border-radius:3px;background:#3a2c1b;color:#e9dcbd;font:600 15px Rubik,sans-serif;cursor:pointer}
+.tempo button[aria-pressed=true]{background:#5a4427;border-color:#fff2c9;color:#fff}
+.dica{font-size:14px;font-weight:500;display:flex;gap:10px;align-items:center;min-height:30px;background:#fffc;border-radius:4px;padding:2px 10px}
+.dica button{border:0;background:none;font:700 14px Rubik,sans-serif;text-decoration:underline;cursor:pointer;color:var(--tinta);padding:8px 2px}
+.nuvem{position:absolute;z-index:-1;fill:#fff;opacity:.82;animation:vai 80s linear infinite alternate}
+@keyframes vai{to{transform:translateX(9vw)}}
+.borda{position:absolute;inset:auto 0 100%;height:56px;background:url(tex/grama.png) 0 100%/256px 56px repeat-x;image-rendering:pixelated;max-width:none!important}
+.b2{height:24px;background:url(tex/b-pedra.png) 0 100%/256px 24px repeat-x}.b3{height:24px;background:url(tex/b-fundo.png) 0 100%/256px 24px repeat-x}
+.terra{background:#4b3417 url(tex/terra.png) 0 0/128px;image-rendering:pixelated}
+.pedra{background:#3b3d38 url(tex/pedra.png) 0 0/128px;image-rendering:pixelated}
+.fundo{background:#1f2022 url(tex/fundo.png) 0 0/128px;image-rendering:pixelated}
+
+/* baixar */
+.cab{display:grid;gap:12px;margin-bottom:clamp(26px,4vw,44px)}
+.duas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(10px,2vw,22px)}
+.plat{position:relative;background:#2b1d0c;border:3px solid #150d04;border-radius:6px;overflow:hidden;display:grid;grid-template-rows:auto 1fr auto}
+.plat>img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;object-position:50% 62%;border-bottom:3px solid #150d04}
+.plat .tx{padding:clamp(12px,2vw,22px) clamp(12px,2.2vw,26px) 0;display:grid;gap:5px;align-content:start}
+.plat h3{font-size:clamp(21px,2.9vw,33px)}.plat p{color:#e2d3ae;font-size:clamp(14px,1.5vw,17px);line-height:1.4}
+.plat .bt{margin:clamp(20px,2.4vw,28px) clamp(12px,2.2vw,26px) clamp(16px,2vw,26px);min-height:clamp(54px,6vw,66px);padding-inline:18px;font-size:clamp(16px,1.8vw,21px)}
+.conta{position:absolute;right:0;top:0;z-index:2;background:#ffd84a;color:#1c1a14;border:solid #150d04;border-width:0 0 3px 3px;border-radius:0 0 0 6px;padding:5px clamp(8px,1.2vw,16px) 6px;text-align:center;font-weight:600;font-size:clamp(12px,1.2vw,15px);line-height:1.15;min-width:clamp(78px,10vw,124px)}
+.conta b{display:block;font:400 clamp(20px,2.6vw,33px)/1.05 Bowlby,Rubik,sans-serif}
+.como{margin-top:clamp(14px,2vw,22px)!important;display:grid;gap:10px}
+.como details{background:#2b1d0ce6;border:3px solid #150d04;border-radius:6px}.como summary{cursor:pointer;font-weight:700;font-size:18px;padding:14px 18px;list-style:none;display:flex;justify-content:space-between;gap:14px;align-items:center}
+.como summary::-webkit-details-marker{display:none}.como summary::after{content:"";width:12px;height:12px;flex:none;border:solid #ffd84a;border-width:0 4px 4px 0;transform:translateY(-3px) rotate(45deg)}.como [open]>summary::after{transform:translateY(3px) rotate(225deg)}
+.como ol{margin:0;padding:0 22px 18px 40px;color:#eadfc3;max-width:70ch}.como li{padding:3px 0}
+.total{display:inline-flex;align-items:baseline;gap:9px;font-weight:600;font-size:16px;color:var(--tinta);background:#ffd84a;border:3px solid #16100a;border-radius:5px;padding:3px 14px}
+.total b{font:400 25px/1.2 Bowlby,Rubik,sans-serif}
+.fixa{position:fixed;inset:0 0 auto;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:6px var(--lado);background:#2b1d0c;border-bottom:3px solid #150d04;transform:translateY(-110%);visibility:hidden;transition:transform .25s,visibility .25s}
+.fixa.sim{transform:none;visibility:visible}.fixa img{height:52px;width:auto}.fixa .bt{min-height:46px;padding:6px 24px;font-size:16px}.fixa .bt::before{display:none}
+section{scroll-margin-top:72px}
+
+/* cenas */
+.cena{display:grid;gap:20px 40px;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:center}
+.tela{border:4px solid #1a1006;border-radius:6px;overflow:hidden;background:#111;aspect-ratio:8/7}
+.tela video{width:100%;height:100%;object-fit:cover}
+.fala{display:grid;gap:14px;align-content:center}.fala p{font-size:19px;min-height:4.7em}.fala .bt{justify-self:start}
+.barra{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:4px;padding:6px;background:#241a0e;border:3px solid #120b04;border-radius:6px;grid-column:1/-1}
+.barra button{position:relative;flex:1;aspect-ratio:1;padding:0;border:3px solid #4b3a22;border-radius:4px;overflow:hidden;cursor:pointer;background:#3a2c1b}
+.barra img{width:100%;height:100%;object-fit:cover;image-rendering:auto}
+.barra b{position:absolute;left:5px;top:1px;font-size:14px;text-shadow:0 1px 0 #000,0 0 4px #000}
+.barra [aria-pressed=true]{border-color:#fff2c9}
+
+.par{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:28px 22px}
+figure{margin:0}figure img{width:100%;height:auto;border:4px solid #1d1e1b;border-radius:5px}figcaption{padding-top:14px;display:grid;gap:6px}figcaption h3{font-size:26px}
+.sub{font-size:clamp(26px,4vw,38px);margin:clamp(44px,6vw,72px) auto 24px!important}
+/* bichos */
+.abas{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px!important}
+.abas button,.vars button{min-height:46px;padding:6px 18px;border:3px solid #16100a;border-radius:4px;background:#3a2c1b;color:#f3e7c9;font:700 16px Rubik,sans-serif;cursor:pointer}
+.abas [aria-pressed=true]{background:#5f8f2b;color:#fff;text-shadow:0 1px 0 #0008}
+.campo{max-width:none!important;margin-inline:calc(var(--lado)*-1)!important;background:linear-gradient(#8fc3e6,#d8ecf3 74%,transparent 0);position:relative}
+.campo ul{display:flex;align-items:flex-end;gap:clamp(10px,2.4vw,34px);list-style:none;margin:0;padding:34px var(--lado) 0;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding-inline:var(--lado)}
+.campo li{flex:0 0 auto;min-width:128px;scroll-snap-align:start;display:grid;justify-items:center;position:relative;padding-bottom:98px}
+.campo li:first-child{margin-left:auto}.campo li:last-child{margin-right:auto}
+.campo li img{height:calc(var(--h)*1px);width:auto;max-width:none;position:relative;z-index:2;margin-bottom:-14px;filter:drop-shadow(0 5px 0 #0003);transition:transform .16s steps(3)}
+.campo li:hover img{transform:translateY(-12px)}
+.campo li b{position:absolute;bottom:26px;z-index:2;font-weight:700;font-size:16px;white-space:nowrap;padding:5px 12px;background:#2b1d0c;border:3px solid #150d04;border-radius:4px}
+.campo::before{content:"";position:absolute;inset:auto 0 0;height:98px;background:url(tex/grama.png) 0 0/256px 56px repeat-x;image-rendering:pixelated;z-index:1}
+.campo::after{content:"";position:absolute;inset:auto 0 0;height:62px;background:#4b3417 url(tex/terra.png) 0 0/128px;image-rendering:pixelated}
+
+/* chefões */
+.chefes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin-top:clamp(64px,7vw,96px)!important}
+.chefe{position:relative;display:grid;grid-template-rows:clamp(270px,29vw,380px) auto}
+.chefe figure{position:relative;background:var(--c);transition:background .25s steps(4);clip-path:polygon(0 -90px,100% -90px,100% 88%,0 100%)}
+.chefe:nth-child(2) figure{clip-path:polygon(0 -90px,100% -90px,100% 100%,0 88%)}
+.chefe figure img{border:0;position:absolute;left:50%;bottom:9%;transform:translateX(-50%);width:auto;height:112%;max-width:116%;object-fit:contain;object-position:50% 100%;filter:drop-shadow(12px 10px 0 #0004)}
+.chefe div{padding:18px 18px 0 2px;display:grid;gap:8px;align-content:start}.chefe:not(:first-child) div{padding-left:22px}
+.chefe h3{font-size:clamp(21px,2.3vw,30px)}.chefe p{color:#dcdccf;font-size:16px;line-height:1.45}
+.chefe .vars{display:flex;flex-wrap:wrap;gap:8px;padding:6px 0 0!important}.vars button{padding:4px 14px 4px 10px;display:flex;align-items:center;gap:9px;font-size:15px;min-height:44px}
+.vars i{width:16px;height:16px;background:var(--c);border:2px solid #fff6}.vars [aria-pressed=true]{border-color:#fff2c9}
+
+/* short */
+.short{display:grid;grid-template-columns:minmax(0,430px) minmax(0,1fr);gap:24px clamp(28px,6vw,84px);align-items:center;max-width:980px!important}
+.short>a{position:relative;display:block;border:9px solid #14110c;border-radius:26px;overflow:hidden;aspect-ratio:9/10;background:#14110c;transform:rotate(-3deg);box-shadow:14px 16px 0 #0004}
+.short video{width:100%;height:100%;object-fit:cover}.short>a svg{position:absolute;inset:0;margin:auto;width:84px}
+.short div{display:grid;gap:18px;justify-items:start}.short p{font-size:19px}
+footer{border-top:3px solid #0e0f10;padding:34px var(--lado) 44px;display:flex;flex-wrap:wrap;gap:18px 34px;justify-content:space-between;background:#151617;font-size:15px;color:#cfcbbd}
+footer a{color:#fff;display:inline-block;padding:6px 0}footer div{display:flex;gap:8px 24px;flex-wrap:wrap}
+
+@media(min-width:1080px){
+  #topo{grid-template-columns:minmax(0,1fr);height:clamp(640px,100svh,900px);padding:0}
+  nav{position:absolute;inset:0 0 auto}
+  .abre{position:absolute;left:max(3vw,24px);top:58px;width:min(50vw,860px);padding:0;justify-items:start}h1{width:100%}
+  .palco{position:absolute;inset:50px 0 0;height:auto;margin:0}#ilha,.reserva{left:auto;right:-7%;width:76%}
+  .diz{position:absolute;left:var(--lado);bottom:104px;padding:0;justify-items:start;text-align:left;width:min(430px,34vw)}.diz p{font-size:20px}.acoes{justify-content:flex-start}
+  .comando{left:44%;right:7%;bottom:78px}
+}
+@media(max-width:1079px){.nuvem:nth-of-type(-n+2){display:none}.diz{order:1;padding-top:10px}.palco{order:2;margin-top:0}nav{order:-2}.abre{order:-1}.diz .acoes{flex-wrap:nowrap;width:100%;gap:12px;margin-top:6px}.diz .acoes .bt{flex:0 1 230px;padding-inline:14px}}
+@media(max-width:760px){.chefes{grid-template-columns:minmax(0,1fr);gap:64px}.chefe:not(:first-child) div,.chefe div{padding-left:0}.chefe{grid-template-rows:300px auto}
+  .chefe figure{margin-inline:calc(var(--lado)*-1)}.chefe figure img{max-width:94%;height:110%}
+  .short{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center}.short>a{width:min(340px,86vw)}.short div{justify-items:center}
+  .plat>img{aspect-ratio:1}.campo li img{height:calc(var(--h)*.8px)}}
+@media(max-width:760px){.barra{grid-template-columns:repeat(5,minmax(0,1fr));order:2}.barra::after{content:none}.fala{order:3}
+  .cena{grid-template-columns:minmax(0,1fr)}.fala p{min-height:4.8em;font-size:18px}
+  nav{justify-content:center;font-size:15px;gap:4px 22px;padding-block:8px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.nuvem{animation:none}#topo{transition:none}}
+</style>
+</head>
+<body>
+<header id="topo" data-e="verao">
+  <nav aria-label="Partes do site"><a href="#cenas">O jogo</a><a href="#amigos">Com amigos</a><a href="#chefao">Chefões</a><a href="#baixar">Baixar</a></nav>
+  <div class="abre">
+    <h1><img src="logo.webp" width="1059" height="485" alt="Votan Craft"></h1>
+  </div>
+  <div class="palco">
+    <canvas id="ilha" tabindex="0" role="img" aria-label="Ilha de blocos em 3D com casa, horta, formigueiro, praia e uma formiga gigante andando. Arraste para girar e toque num bloco para quebrar."></canvas>
+    <img class="reserva" src="ilha.png" alt="">
+    <div class="comando"><div class="dica"><span id="dica">Toque num bloco para atirar</span><button id="refaz" hidden>Refazer a ilha</button></div>
+      <div class="tempo" role="group" aria-label="Estação do ano"><button data-e="primavera">Primavera</button><button data-e="verao">Verão</button><button data-e="outono">Outono</button><button data-e="inverno">Inverno</button></div></div>
+  </div>
+  <div class="diz">
+    <p>Um jogo de blocos onde você vira formiga, explora vilas, planta e joga com os amigos.</p>
+    <div class="total" id="total"><b>–</b><span>downloads no total</span></div>
+    <div class="acoes" id="acoes"></div>
+  </div>
+  <svg class="nuvem" style="top:15%;left:4%;width:170px" viewBox="0 0 17 5"><path d="M3 2h2V1h5V0h3v2h3v2h1v1H0V3h3z"/></svg>
+  <svg class="nuvem" style="top:26%;right:12%;width:230px;animation-duration:110s" viewBox="0 0 22 5"><path d="M4 2h3V0h6v1h5v2h3v1h1v1H0V4h1V3h3z"/></svg>
+  <svg class="nuvem" style="top:54%;left:26%;width:120px;opacity:.6" viewBox="0 0 17 5"><path d="M3 2h2V1h5V0h3v2h3v2h1v1H0V3h3z"/></svg>
+</header>
+<div class="fixa" id="fixa"><a href="#topo" aria-label="Voltar ao topo"><img src="logo.webp" width="1059" height="485" alt="Votan Craft"></a><a class="bt v" href="#baixar">Baixar o jogo</a></div>
+
+<main>
+<section id="baixar" class="faixa terra"><i class="borda"></i>
+  <div class="cab"><h2>Baixe o Votan Craft</h2><p id="pb">Escolha onde você vai jogar.</p></div>
+  <div class="duas" id="plats"></div>
+  <div class="como" id="como"></div>
+</section>
+
+<section id="cenas" class="faixa terra" style="padding-top:20px">
+  <div class="cab"><h2>O que já dá para fazer</h2></div>
+  <div class="cena">
+    <div class="tela"><video id="v" muted loop playsinline preload="metadata" poster="cenas/formiga.jpg" src="cenas/formiga.mp4"></video></div>
+    <div class="fala"><h3 id="vt" style="font-size:clamp(26px,3.4vw,36px)"></h3><p id="vp" aria-live="polite"></p><button class="bt" id="prox">Próxima cena</button></div>
+    <div class="barra" id="barra" role="group" aria-label="Escolher a cena"></div>
+  </div>
+</section>
+
+<section id="amigos" class="faixa pedra"><i class="borda b2"></i>
+  <div class="cab"><h2>Monte seu personagem e chame a turma</h2></div>
+  <div class="par">
+    <figure><img src="mobs/personagem.jpg" width="840" height="560" loading="lazy" alt="Tela de personagem do Votan Craft"><figcaption><h3>Do seu jeito</h3><p>Escolha pele, cabelo, olhos, barba e roupa, e veja o personagem andar, correr e acenar.</p></figcaption></figure>
+    <figure><img src="mobs/amigos.jpg" width="840" height="560" loading="lazy" alt="Tela de multijogador com os botões Criar sala e Entrar"><figcaption><h3>Com os amigos</h3><p>Crie uma sala e passe o código para um amigo entrar, ou jogue com quem está na mesma rede.</p></figcaption></figure>
+  </div>
+  <h2 class="sub">Quem você vai encontrar</h2>
+  <div class="abas" id="abas" role="group" aria-label="Escolher o grupo"></div>
+  <div class="campo"><ul id="lm" tabindex="0" aria-label="Quem vive no jogo"></ul></div>
+</section>
+
+<section id="chefao" class="faixa fundo" style="padding-top:clamp(56px,8vw,104px)">
+  <div class="cab"><h2>Oito chefões para enfrentar</h2><p>Quando a luta começa, só sai quem vencer ou desistir. Para lutar de novo, acenda os 4 altares.</p></div>
+  <div class="chefes" id="chefes"></div>
+</section>
+
+<section id="canal" class="faixa terra"><i class="borda"></i>
+  <div class="short">
+    <a href="https://www.youtube.com/shorts/1aU9uWRcxtg" aria-label="Ver o Short no YouTube"><video id="sv" muted loop playsinline preload="none" poster="video/short.jpg" src="video/short.mp4"></video><svg viewBox="0 0 34 24" aria-hidden="true"><rect width="34" height="24" rx="6" fill="#e02f1f"/><path d="M13 6v12l10-6z" fill="#fff"/></svg></a>
+    <div><h2>Assista e deixe sua ideia</h2><p>O Short novo mostra a formiga, o tubarão e as vilas. Conte nos comentários o que você quer ver no jogo.</p>
+      <a class="bt v" href="https://www.youtube.com/shorts/1aU9uWRcxtg">Comentar no YouTube</a><a class="bt" href="https://www.instagram.com/animaseries2026/">Ver no Instagram</a></div>
+  </div>
+</section>
+</main>
+<footer><p>Votan Craft é um projeto independente, criado com ajuda de IA. Não tem ligação com Minecraft nem com Hytale. A ilha do topo foi feita para este site.</p><div><a href="https://www.youtube.com/@dieguinho14154">YouTube</a><a href="https://www.instagram.com/animaseries2026/">Instagram</a><a href="#topo">Voltar ao topo</a></div></footer>
+
+<script src="baixar.js"></script>
+<script>
+{
+  const $ = i => document.getElementById(i);
+  // ----- baixar -----
+  const B = window.BAIXAR || {}, https = u => /^https:\/\//.test(u || '');
+  const fone = '<svg viewBox="0 0 16 16" fill="#fff"><path d="M4 0h8v16H4zm1.5 2v10h5V2zM7 13.200v1.300h2v-1.300z" fill-rule="evenodd"/></svg>', tela = '<svg viewBox="0 0 16 16" fill="#fff"><path d="M0 1h16v11H0zm1.700 1.700v7.600h12.600V2.700zM6 12h4v2h2v1.500H4V14h2z" fill-rule="evenodd"/></svg>';
+  const plats = [
+    { k: 'android', n: 'Android', i: fone, d: 'Celular e tablet', q: 'Android 5.1 ou mais novo', img: 'cel', a: 'Votan Craft no celular, com os botões na tela', f: /\.apk$/i, arq: 'VotanCraft.apk',
+      s: ['Toque em Baixar e espere terminar.', 'Abra o arquivo. O Android pede para permitir a instalação: aceite só para o arquivo baixado daqui.', 'Toque em Instalar e abra o Votan Craft.'] },
+    { k: 'pc', n: 'PC', i: tela, d: 'Computador', q: 'Windows', img: 'tv', a: 'Votan Craft no computador', f: /\.(exe|msi)$/i, arq: 'VotanCraft-Instalador.exe',
+      s: ['Clique em Baixar e espere terminar.', 'Abra o arquivo na pasta Downloads.', 'O Windows pode avisar que não conhece o programa. Se você baixou por aqui, clique em "Mais informações" e em "Executar assim mesmo".'] }];
+  // no computador, o PC aparece primeiro; no celular, o Android
+  const movel = /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent); if (!movel) plats.reverse();
+  const num = n => n == null ? '–' : n.toLocaleString('pt-BR');
+  const gh = location.hostname.match(/^([a-z0-9-]+)\.github\.io$/i), pasta = location.pathname.split('/')[1];
+  let repo = B.repo || (gh ? gh[1] + '/' + (pasta && !/\./.test(pasta) ? pasta : gh[0]) : ''); if (!/^[\w.-]+\/[\w.-]+$/.test(repo)) repo = '';
+  // no GitHub o botão baixa o arquivo direto da última versão
+  if (repo) for (const p of plats) B[p.k] = { ...B[p.k], link: `https://github.com/${repo}/releases/latest/download/${p.arq}` };
+  const tem = k => https(B[k]?.link);
+  const bot = (p, txt, c) => tem(p.k) ? `<a class="bt ${c}" data-k="${p.k}" href="${encodeURI(B[p.k].link)}">${p.i}${txt}</a>` : `<a class="bt" role="link" aria-disabled="true">${p.i}Em breve</a>`;
+  $('acoes').innerHTML = plats.map((p, i) => bot(p, `<span><small>Baixar para</small>${p.n}</span>`, i ? '' : 'v')).join('');
+  $('acoes').querySelectorAll('[aria-disabled]').forEach(a => a.insertAdjacentHTML('beforeend', '<span></span>') || (a.childNodes[1].remove(), a.lastChild.innerHTML = '<small>Em breve</small>' + (tem('pc') ? 'Android' : 'PC')));
+  $('plats').innerHTML = plats.map(p => `<article class="plat"><div class="conta" data-c="${p.k}"><b>–</b><span>downloads</span></div><img style="object-position:${p.k === 'pc' ? '50% 60%' : '9% 50%'}" src="mobs/${p.img}.jpg" width="1120" height="630" alt="${p.a}"><div class="tx"><h3>${p.n}</h3><p>${p.q}<br><span data-t="${p.k}">${[B.versao && 'Versão ' + B.versao, B[p.k]?.tamanho].filter(Boolean).join(' · ')}</span></p></div>${bot(p, 'Baixar', 'v')}</article>`).join('');
+  $('como').innerHTML = plats.filter(p => tem(p.k)).map(p => `<details><summary>Como instalar no ${p.k === 'pc' ? 'PC' : 'celular'}</summary><ol>${(/drive\.google/.test(B[p.k].link) ? ['Na página do Google Drive, aperte Fazer o download. Ele avisa que o arquivo é grande demais para o antivírus dele: aperte Fazer o download mesmo assim.', ...p.s.slice(1)] : p.s).map(x => `<li>${x}</li>`).join('')}</ol></details>`).join('');
+
+  // Contador de verdade: quem conta é o GitHub, cada vez que o arquivo é baixado. O site só mostra o número.
+  const poeConta = c => { for (const p of plats) { const el = document.querySelector(`[data-c=${p.k}]`); el.firstChild.textContent = num(c[p.k]); el.lastChild.textContent = c[p.k] === 1 ? 'download' : 'downloads'; }
+    const s = c.android + c.pc; $('total').firstChild.textContent = num(s); $('total').lastChild.textContent = (s === 1 ? 'download' : 'downloads') + ' no total'; };
+  const certo = c => c && Number.isInteger(c.android) && Number.isInteger(c.pc);
+  async function atualiza() {
+    let c;
+    try {
+      const x = await fetch(`https://api.github.com/repos/${repo}/releases?per_page=100`);
+      if (x.ok) { c = { android: 0, pc: 0 }; const novo = {};
+        for (const v of await x.json()) if (!v.draft) for (const a of v.assets) for (const p of plats) if (p.f.test(a.name)) { c[p.k] += a.download_count; if (!v.prerelease) novo[p.k] ??= a; }
+        // aponta o botão para o arquivo mais novo, com qualquer nome, e mostra o tamanho certo
+        for (const p of plats) { const a = novo[p.k]; if (!a || !https(a.browser_download_url)) continue;
+          document.querySelectorAll(`[data-k=${p.k}]`).forEach(el => { el.href = a.browser_download_url; });
+          document.querySelector(`[data-t=${p.k}]`).textContent = [B.versao && 'Versão ' + B.versao, (a.size / 1e6).toLocaleString('pt-BR', { maximumFractionDigits: a.size < 2e7 ? 1 : 0 }) + ' MB'].filter(Boolean).join(' · '); } }
+    } catch {}
+    if (!certo(c)) try { const x = await fetch(`https://raw.githubusercontent.com/${repo}/contagem/contagem.json`); if (x.ok) c = await x.json(); } catch {}
+    if (certo(c)) { poeConta(c); try { localStorage.votanConta = JSON.stringify(c); } catch {} }
+  }
+  if (repo) {
+    try { const c = JSON.parse(localStorage.votanConta || 'null'); if (certo(c)) poeConta(c); } catch {}
+    atualiza(); setInterval(() => { if (!document.hidden) atualiza(); }, 120000);
+    document.addEventListener('click', e => { if (e.target.closest('[data-k]')) setTimeout(atualiza, 15000); });
+  }
+  let noTopo = true, noBaixar = false; const barra = () => $('fixa').classList.toggle('sim', !noTopo && !noBaixar);
+  new IntersectionObserver(e => { noTopo = e[0].isIntersecting; barra(); }).observe($('topo'));
+  new IntersectionObserver(e => { noBaixar = e[0].isIntersecting; barra(); }).observe($('plats'));
+
+  // ----- cenas -----
+  const cenas = [
+    ['formiga', 'Vire uma formiga', 'O mato parece uma floresta e as flores ficam gigantes.'],
+    ['tubarao', 'Fuja do tubarão', 'O mar tem coral, areia no fundo e um tubarão que ataca.'],
+    ['mundo', 'Um mundo para explorar', 'Tem floresta, neve, deserto e um marzão para atravessar.'],
+    ['vila', 'Vilas com moradores', 'Eles andam pela rua, e dá para trocar itens com eles.'],
+    ['plantar', 'Plante sua horta', 'Os canteiros ficam do lado da água, com cerca em volta.'],
+    ['quebrar', 'Quebre tudo', 'A árvore vai embora bloco por bloco, até o tronco.'],
+    ['estilingue', 'Fabrique um estilingue', 'Coloque uma pedra, puxe e solte.'],
+    ['formigueiro', 'Olhe dentro do formigueiro', 'Dá para ver os túneis e as formigas trabalhando.'],
+    ['ruinas', 'Ache as ruínas', 'Estão escondidas no mapa e têm baú para abrir.']];
+  const v = $('v'), calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  $('barra').innerHTML = cenas.map((c, i) => `<button aria-label="${c[1]}"><img src="cenas/${c[0]}.jpg" alt="" loading="lazy"><b>${i + 1}</b></button>`).join('');
+  let perto = false;
+  const toca = () => { if (perto && !calmo) v.play().catch(() => {}); else v.pause(); };
+  let atual = 0;
+  const mostra = i => { atual = i; const c = cenas[i]; [...$('barra').children].forEach((b, j) => b.setAttribute('aria-pressed', i === j)); $('vt').textContent = c[1]; $('vp').textContent = c[2];
+    if (!v.src.endsWith(c[0] + '.mp4')) { v.poster = `cenas/${c[0]}.jpg`; v.src = `cenas/${c[0]}.mp4`; } v.controls = calmo; toca(); };
+  [...$('barra').children].forEach((b, i) => b.onclick = () => mostra(i));
+  new IntersectionObserver(e => { perto = e[0].isIntersecting; toca(); }, { threshold: .2 }).observe(v);
+  $('prox').onclick = () => mostra((atual + 1) % cenas.length);
+  mostra(0);
+
+  // ----- bichos: modelos do próprio jogo -----
+  const grupos = { Bichos: [['bicho_cao_caramelo', 'Vira-lata caramelo', 190], ['bicho_vaca_malhada', 'Vaca', 210], ['bicho_passaro_tucano', 'Tucano', 120], ['veado_macho', 'Veado', 270], ['bicho_galo', 'Galo', 130], ['javali_ruivo', 'Javali', 170], ['bicho_coelho_marrom', 'Coelho', 125], ['lobo_cinza', 'Lobo', 195], ['bicho_seriema', 'Seriema', 215], ['bicho_raposa', 'Raposa', 165], ['ave_papagaio', 'Papagaio', 130], ['bicho_porco', 'Porco', 150], ['sapo_selva', 'Sapo', 95], ['bicho_lagarto_verde', 'Lagarto', 62]],
+    Monstros: [['zumbi_campones', 'Assombrado', 270], ['aranha_comum', 'Aranha', 170], ['esqueleto_guerreiro', 'Esqueleto', 290], ['formiga_vermelha', 'Formiga', 120], ['peixe_tubarao', 'Tubarão', 250], ['cobra_anaconda', 'Anaconda', 80], ['zumbi_executivo', 'Assombrado', 265], ['peixe_piranha', 'Piranha', 120]],
+    'Gente da vila': [['morador_fazendeiro', 'Fazendeiro', 280], ['morador_moradora', 'Moradora', 290], ['morador_ferreiro', 'Ferreiro', 280], ['morador_mercador', 'Mercador', 290]] };
+  const vivo = g => { [...$('abas').children].forEach(b => b.setAttribute('aria-pressed', b.textContent === g));
+    $('lm').innerHTML = grupos[g].map(m => `<li><img src="bichos/${m[0]}.webp" alt="" style="--h:${m[2]}" height="${m[2]}"><b>${m[1]}</b></li>`).join(''); $('lm').scrollLeft = 0; };
+  $('abas').innerHTML = Object.keys(grupos).map(g => `<button>${g}</button>`).join('');
+  [...$('abas').children].forEach(b => b.onclick = () => vivo(b.textContent)); vivo('Bichos');
+
+  // ----- chefões -----
+  const chefes = [
+    ['Golem de Pedra', 'Bate no chão com tanta força que acerta quem estiver por perto.', [['golem_musgo', 'Musgo', '#7f9c45'], ['golem_cristal', 'Cristal', '#4f9fb5'], ['golem_lava', 'Lava', '#d9632a']]],
+    ['Rei Esqueleto', 'Fica na masmorra e chama outros esqueletos no meio da luta.', [['rei_ouro', 'Ouro', '#a52a20'], ['rei_gelo', 'Gelo', '#3f86b8'], ['rei_sombra', 'Sombras', '#77756c']]],
+    ['Aranha Rainha', 'Mora num covil e solta mais aranhas para cima de você.', [['rainha_esmeralda', 'Esmeralda', '#3f9a62'], ['rainha_negra', 'Negra', '#c98a1e']]]];
+  chefes.forEach(([n, d, vs]) => { const el = document.createElement('article'); el.className = 'chefe';
+    el.innerHTML = `<figure><img alt="${n} do Votan Craft"></figure><div><h3>${n}</h3><p>${d}</p><div class="vars" role="group" aria-label="Versões">${vs.map(v => `<button style="--c:${v[2]}"><i></i>${v[1]}</button>`).join('')}</div></div>`;
+    const bt = [...el.querySelectorAll('button')], poe = j => { el.style.setProperty('--c', vs[j][2]); el.querySelector('img').src = `bichos/${vs[j][0]}.webp`; bt.forEach((b, k) => b.setAttribute('aria-pressed', k === j)); };
+    bt.forEach((b, j) => b.onclick = () => poe(j)); poe(0); $('chefes').append(el); });
+  if (!calmo) new IntersectionObserver(e => e[0].isIntersecting ? $('sv').play().catch(() => {}) : $('sv').pause(), { threshold: .3 }).observe($('sv'));
+
+  // ----- estações da ilha -----
+  const bs = [...document.querySelectorAll('.tempo button')];
+  const poe = e => { $('topo').dataset.e = e; bs.forEach(b => b.setAttribute('aria-pressed', b.dataset.e === e)); };
+  bs.forEach(b => b.onclick = () => { poe(b.dataset.e); window.ilha?.estacao(b.dataset.e); });
+  poe('verao');
+  $('ilha').addEventListener('quebrou', () => { $('refaz').hidden = false; $('dica').textContent = 'Arraste para girar'; });
+  $('refaz').onclick = () => { window.ilha?.refaz(); $('refaz').hidden = true; $('dica').textContent = 'Toque num bloco para atirar'; };
+}
+</script>
+<script src="ilha.js"></script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+name: contagem
+on:
+  schedule: [{ cron: '*/15 * * * *' }]
+  workflow_dispatch:
+permissions: { contents: write }
+concurrency: contagem
+jobs:
+  conta:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          R: ${{ github.repository }}
+        run: |
+          gh api "repos/$R/releases?per_page=100" > r.json
+          jq -c 'def s(e): [.[] | select(.draft|not) | .assets[] | select(.name|test(e;"i")) | .download_count] | add // 0; {android: s("\\.apk$"), pc: s("\\.(exe|msi)$")}' r.json > contagem.json
+          cat contagem.json
+          mkdir g && mv contagem.json g/ && cd g
+          git init -q -b contagem
+          git -c user.name=contagem -c user.email=contagem@users.noreply.github.com add contagem.json
+          git -c user.name=contagem -c user.email=contagem@users.noreply.github.com commit -qm contagem
+          git push -qf "https://x-access-token:$GH_TOKEN@github.com/$R.git" contagem
