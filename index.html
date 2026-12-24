@@ -245,11 +245,12 @@ footer a{color:#fff;display:inline-block;padding:6px 0}footer div{display:flex;g
   // Contador de verdade: quem conta é o GitHub, cada vez que o arquivo é baixado. O site só mostra o número.
   const poeConta = c => { for (const p of plats) { const el = document.querySelector(`[data-c=${p.k}]`); el.firstChild.textContent = num(c[p.k]); el.lastChild.textContent = c[p.k] === 1 ? 'download' : 'downloads'; }
     const s = c.android + c.pc; $('total').firstChild.textContent = num(s); $('total').lastChild.textContent = (s === 1 ? 'download' : 'downloads') + ' no total'; };
+  let ultima; // o total só cresce: um número atrasado nunca apaga um mais novo
   const certo = c => c && Number.isInteger(c.android) && Number.isInteger(c.pc);
   async function atualiza() {
     let c;
     try {
-      const x = await fetch(`https://api.github.com/repos/${repo}/releases?per_page=100`);
+      const x = await fetch(`https://api.github.com/repos/${repo}/releases?per_page=100`, { cache: 'no-store' });
       if (x.ok) { c = { android: 0, pc: 0 }; const novo = {};
         for (const v of await x.json()) if (!v.draft) for (const a of v.assets) for (const p of plats) if (p.f.test(a.name)) { c[p.k] += a.download_count; if (!v.prerelease) novo[p.k] ??= a; }
         // aponta o botão para o arquivo mais novo, com qualquer nome, e mostra o tamanho certo
@@ -258,13 +259,14 @@ footer a{color:#fff;display:inline-block;padding:6px 0}footer div{display:flex;g
           const s = document.querySelector(`[data-s=${p.k}]`); if (s) s.textContent = p.s[0];
           document.querySelector(`[data-t=${p.k}]`).textContent = [B.versao && 'Versão ' + B.versao, (a.size / 1e6).toLocaleString('pt-BR', { maximumFractionDigits: a.size < 2e7 ? 1 : 0 }) + ' MB'].filter(Boolean).join(' · '); } }
     } catch {}
-    if (!certo(c)) try { const x = await fetch(`https://raw.githubusercontent.com/${repo}/contagem/contagem.json`); if (x.ok) c = await x.json(); } catch {}
-    if (certo(c)) { poeConta(c); try { localStorage.votanConta = JSON.stringify(c); } catch {} }
+    if (!certo(c)) try { const x = await fetch(`https://raw.githubusercontent.com/${repo}/contagem/contagem.json`, { cache: 'no-store' }); if (x.ok) c = await x.json(); } catch {}
+    if (certo(c)) { if (ultima) for (const k of ['android', 'pc']) c[k] = Math.max(c[k], ultima[k]); ultima = c; poeConta(c); try { localStorage.votanConta = JSON.stringify(c); } catch {} }
   }
   if (repo) {
-    try { const c = JSON.parse(localStorage.votanConta || 'null'); if (certo(c)) poeConta(c); } catch {}
-    atualiza(); setInterval(() => { if (!document.hidden) atualiza(); }, 120000);
-    document.addEventListener('click', e => { if (e.target.closest('[data-k]')) setTimeout(atualiza, 15000); });
+    try { const c = JSON.parse(localStorage.votanConta || 'null'); if (certo(c)) poeConta(ultima = c); } catch {}
+    // o GitHub deixa cada internet perguntar 60 vezes por hora sem conta: a cada 75 segundos dá 48
+    let quando = 0; const vai = () => { if (!document.hidden && Date.now() - quando > 70000) { quando = Date.now(); atualiza(); } };
+    vai(); setInterval(vai, 75000); document.addEventListener('visibilitychange', vai);
   }
   let noTopo = true, noBaixar = false; const barra = () => $('fixa').classList.toggle('sim', !noTopo && !noBaixar);
   new IntersectionObserver(e => { noTopo = e[0].isIntersecting; barra(); }).observe($('topo'));

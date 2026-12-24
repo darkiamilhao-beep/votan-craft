@@ -2,6 +2,8 @@ name: contagem
 on:
   schedule: [{ cron: '*/15 * * * *' }]
   workflow_dispatch:
+  release: { types: [published, edited] }
+  push: { branches: [main] }
 permissions: { contents: write }
 concurrency: contagem
 jobs:
